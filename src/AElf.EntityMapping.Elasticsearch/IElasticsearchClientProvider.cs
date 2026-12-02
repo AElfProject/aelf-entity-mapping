@@ -35,11 +35,34 @@ public class ElasticsearchClientProvider : IElasticsearchClientProvider, ISingle
             //     //     Console.WriteLine($"Response JSON: {Encoding.UTF8.GetString(callDetails.ResponseBodyInBytes)}");
             //     // }
             // });
+        ConfigureSecurity(settings, options.Value);
         _elasticClient = new ElasticClient(settings);
     }
 
     public IElasticClient GetClient()
     {
         return _elasticClient;
+    }
+
+    private static void ConfigureSecurity(ConnectionSettings settings, ElasticsearchOptions options)
+    {
+        if (options.EnableApiVersioningHeader)
+        {
+            settings.EnableApiVersioningHeader();
+        }
+
+        if (!string.IsNullOrWhiteSpace(options.ApiKey))
+        {
+            settings.ApiKeyAuthentication(new ApiKeyAuthenticationCredentials(options.ApiKey));
+        }
+        else if (!string.IsNullOrWhiteSpace(options.Username))
+        {
+            settings.BasicAuthentication(options.Username, options.Password);
+        }
+
+        if (!string.IsNullOrWhiteSpace(options.CertificateFingerprint))
+        {
+            settings.CertificateFingerprint(options.CertificateFingerprint);
+        }
     }
 }
