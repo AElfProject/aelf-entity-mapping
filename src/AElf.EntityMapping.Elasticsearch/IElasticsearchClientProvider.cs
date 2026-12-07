@@ -18,7 +18,21 @@ public class ElasticsearchClientProvider : IElasticsearchClientProvider, ISingle
 
     public ElasticsearchClientProvider(IOptions<ElasticsearchOptions> options)
     {
-        var uris = options.Value.Uris.ConvertAll(x => new Uri(x));
+        var elasticsearchOptions = options.Value;
+        var hasUsername = !string.IsNullOrEmpty(elasticsearchOptions.Username);
+        var hasPassword = !string.IsNullOrEmpty(elasticsearchOptions.Password);
+        if ((hasUsername || hasPassword) &&
+            (string.IsNullOrWhiteSpace(elasticsearchOptions.Username) || !hasPassword ||
+             elasticsearchOptions.Username.Contains(':') || elasticsearchOptions.Username.Any(char.IsControl)))
+        {
+            throw new OptionsValidationException(Microsoft.Extensions.Options.Options.DefaultName,
+                typeof(ElasticsearchOptions), new[]
+                {
+                    "Elasticsearch Username and Password must both be configured. Username must not be blank or contain ':' or control characters."
+                });
+        }
+
+        var uris = elasticsearchOptions.Uris.ConvertAll(x => new Uri(x));
         var connectionPool = new StaticConnectionPool(uris);
         var settings = new ConnectionSettings(connectionPool);
             // .DisableDirectStreaming()
@@ -35,6 +49,15 @@ public class ElasticsearchClientProvider : IElasticsearchClientProvider, ISingle
             //     //     Console.WriteLine($"Response JSON: {Encoding.UTF8.GetString(callDetails.ResponseBodyInBytes)}");
             //     // }
             // });
+        if (hasUsername && hasPassword)
+            settings.BasicAuthentication(elasticsearchOptions.Username, elasticsearchOptions.Password);
+
+        if (!string.IsNullOrWhiteSpace(elasticsearchOptions.CertificateFingerprint))
+            settings.CertificateFingerprint(elasticsearchOptions.CertificateFingerprint);
+
+        if (elasticsearchOptions.EnableApiVersioningHeader)
+            settings.EnableApiVersioningHeader(true);
+
         _elasticClient = new ElasticClient(settings);
     }
 
