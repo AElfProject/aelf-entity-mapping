@@ -74,6 +74,8 @@ jobs:
             --branch "${BUILD_SOURCEBRANCH#refs/heads/}" --disable-search \
             --file "$(Build.SourcesDirectory)/CodeCoverage/Cobertura.xml"
         displayName: 'Upload data to Codecov'
+        env:
+          CODECOV_TOKEN: $(CODECOV_TOKEN)
   #All tasks on macOS
 #  - job: build_all_darwin
 #    displayName: Build all tasks (macOS)
