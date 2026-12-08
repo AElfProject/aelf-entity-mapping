@@ -50,6 +50,11 @@ jobs:
         inputs:
           testRunner: VSTest
           testResultsFiles: '**/*.trx'
+      - task: UseDotNet@2
+        displayName: 'Install .NET runtime for ReportGenerator'
+        inputs:
+          packageType: runtime
+          version: 8.0.x
       - task: reportgenerator@5
         displayName: ReportGenerator
         inputs:
@@ -59,6 +64,8 @@ jobs:
           assemblyfilters: '-xunit*,-$(Build.SourcesDirectory)/test/*,-$(Build.SourcesDirectory)/src/AElf.EntityMapping.Elasticsearch/Exceptions/*,-$(Build.SourcesDirectory)/src/AElf.EntityMapping.Elasticsearch/Linq/*'
       - script: bash build.sh --target=Upload-Coverage-Azure
         displayName: 'Upload data to Codecov'
+        env:
+          CODECOV_TOKEN: $(CODECOV_TOKEN)
   #All tasks on macOS
 #  - job: build_all_darwin
 #    displayName: Build all tasks (macOS)

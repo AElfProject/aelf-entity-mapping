@@ -1,5 +1,5 @@
-#tool nuget:?package=Codecov
-#addin nuget:?package=Cake.Codecov&version=0.8.0
+#tool nuget:?package=CodecovUploader&version=0.8.0
+#addin nuget:?package=Cake.Codecov&version=0.9.1
 
 var target = Argument("target", "Default");
 var configuration = Argument("configuration", "Debug");
@@ -72,7 +72,16 @@ Task("Test-with-Codecov")
 Task("Upload-Coverage-Azure")
     .Does(() =>
 {
-    Codecov("./CodeCoverage/Cobertura.xml","$CODECOV_TOKEN");
+    var token = EnvironmentVariable("CODECOV_TOKEN");
+    Information("Codecov token empty: {0}; unresolved macro: {1}",
+        string.IsNullOrEmpty(token), token == "$(CODECOV_TOKEN)");
+    Codecov(new CodecovSettings
+    {
+        ToolPath = "./tools/CodecovUploader.0.8.0/tools/codecov-linux",
+        Files = new[] { "./CodeCoverage/Cobertura.xml" },
+        Token = token,
+        ArgumentCustomization = args => args.Append("-Z")
+    });
 });
 
 RunTarget(target);
