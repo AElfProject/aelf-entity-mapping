@@ -62,17 +62,7 @@ jobs:
           targetdir: '$(Build.SourcesDirectory)/CodeCoverage'
           reporttypes: 'Cobertura'
           assemblyfilters: '-xunit*,-$(Build.SourcesDirectory)/test/*,-$(Build.SourcesDirectory)/src/AElf.EntityMapping.Elasticsearch/Exceptions/*,-$(Build.SourcesDirectory)/src/AElf.EntityMapping.Elasticsearch/Linq/*'
-      - script: |
-          set -euo pipefail
-          codecov_dir=$(mktemp -d)
-          curl -fsSL https://cli.codecov.io/latest/linux/codecov -o "$codecov_dir/codecov"
-          curl -fsSL https://cli.codecov.io/latest/linux/codecov.SHA256SUM -o "$codecov_dir/codecov.SHA256SUM"
-          (cd "$codecov_dir" && sha256sum --check codecov.SHA256SUM)
-          chmod +x "$codecov_dir/codecov"
-          "$codecov_dir/codecov" do-upload --fail-on-error --git-service github \
-            --slug "$(Build.Repository.Name)" --sha "$(Build.SourceVersion)" \
-            --branch "${BUILD_SOURCEBRANCH#refs/heads/}" --disable-search \
-            --file "$(Build.SourcesDirectory)/CodeCoverage/Cobertura.xml"
+      - script: bash build.sh --target=Upload-Coverage-Azure
         displayName: 'Upload data to Codecov'
         env:
           CODECOV_TOKEN: $(CODECOV_TOKEN)
