@@ -50,6 +50,11 @@ jobs:
         inputs:
           testRunner: VSTest
           testResultsFiles: '**/*.trx'
+      - task: UseDotNet@2
+        displayName: 'Install .NET runtime for ReportGenerator'
+        inputs:
+          packageType: runtime
+          version: 8.0.x
       - task: reportgenerator@5
         displayName: ReportGenerator
         inputs:
