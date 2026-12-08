@@ -72,11 +72,14 @@ Task("Test-with-Codecov")
 Task("Upload-Coverage-Azure")
     .Does(() =>
 {
+    var token = EnvironmentVariable("CODECOV_TOKEN");
+    Information("Codecov token empty: {0}; unresolved macro: {1}",
+        string.IsNullOrEmpty(token), token == "$(CODECOV_TOKEN)");
     Codecov(new CodecovSettings
     {
         ToolPath = "./tools/CodecovUploader.0.8.0/tools/codecov-linux",
         Files = new[] { "./CodeCoverage/Cobertura.xml" },
-        Token = EnvironmentVariable("CODECOV_TOKEN"),
+        Token = token,
         ArgumentCustomization = args => args.Append("-Z")
     });
 });
