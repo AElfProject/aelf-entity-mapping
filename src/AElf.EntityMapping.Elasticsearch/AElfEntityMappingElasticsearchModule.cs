@@ -27,7 +27,15 @@ public class AElfEntityMappingElasticsearchModule : AbpModule
         services.AddSingleton(typeof(IElasticsearchQueryableFactory<>), typeof(ElasticsearchQueryableFactory<>));
         services.AddSingleton(typeof (IShardingCollectionTailProvider<>), typeof (ShardingCollectionTailProvider<>));
         var configuration = context.Services.GetConfiguration();
-        Configure<ElasticsearchOptions>(configuration.GetSection("Elasticsearch"));
+        var elasticsearchConfiguration = configuration.GetSection("Elasticsearch");
+        Configure<ElasticsearchOptions>(options =>
+        {
+            // Binding appends to existing lists; explicit URI entries must replace the default node.
+            if (elasticsearchConfiguration.GetSection(nameof(ElasticsearchOptions.Uris)).GetChildren()
+                .Any(uri => uri.Value != null))
+                options.Uris = new List<string>();
+        });
+        Configure<ElasticsearchOptions>(elasticsearchConfiguration);
     }
 
     public override void OnPreApplicationInitialization(ApplicationInitializationContext context)
